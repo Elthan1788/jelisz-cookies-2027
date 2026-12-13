@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 · 新年手工年餅線上訂購與訂單查詢系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cny: {
+              red: '#9E1B1B',
+              redDark: '#6E0D0D',
+              redLight: '#FDF2F2',
+              gold: '#D4A359',
+              goldLight: '#F4E5B2',
+              goldDark: '#9E7B1C',
+              cream: '#FDF9F3',
+              ink: '#2A1A17'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 細膩的新春傳統窗花紋理背景 */
+    body {
+      background-color: #FDF9F3;
+      background-image: radial-gradient(#D4A359 0.6px, transparent 0.6px), radial-gradient(#9E1B1B 0.4px, #FDF9F3 0.4px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: #2A1A17;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 隱藏卷軸但保留滑動 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 質感金邊卡片陰影 */
+    .cny-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 0 10px 25px -5px rgba(110, 13, 13, 0.06), 0 4px 10px -2px rgba(212, 175, 55, 0.08);
+    }
+
+    /* 動畫效果 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-28 sm:pb-12">
+
+  <!-- 頂部喜慶橫幅 Header -->
+  <header class="bg-gradient-to-br from-cny-redDark via-cny-red to-[#B92525] text-white shadow-lg border-b-4 border-cny-gold relative overflow-hidden">
+    <!-- 裝飾性金色光暈 -->
+    <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-cny-gold opacity-10 pointer-events-none"></div>
+    <div class="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-cny-gold opacity-10 pointer-events-none"></div>
+
+    <!-- 管理員模式專屬頂部狀態列 (預設隱藏，僅店主解鎖後顯示) -->
+    <div id="adminTopBar" class="hidden bg-cny-ink/95 border-b border-cny-gold/50 px-4 py-2 relative z-20 animate-fade-in">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-cny-goldLight font-bold">
+          <span class="px-2 py-0.5 rounded bg-cny-gold text-cny-ink text-[11px]">ADMIN 已解鎖</span>
+          <span>店主管理模式 · 可編輯菜單圖片、GAS 連線與訂單狀態</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openSettingsModal()" class="px-3 py-1 rounded-lg bg-cny-gold hover:bg-[#E5C158] text-cny-ink font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-gear"></i>
+            <span>後台管理 (菜單/GAS/匯出)</span>
+          </button>
+          <button type="button" onclick="exitAdminMode()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-stone-200 transition cursor-pointer">
+            退出管理模式
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 pt-4 pb-5 relative z-10">
+      <!-- 頂部連線狀態列 (顧客僅看到乾淨的同步狀態提示) -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div id="connectionBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-black/25 border border-cny-gold/40 text-cny-goldLight backdrop-blur-sm">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>演示測試模式 (Local Demo Mode)</span>
+        </div>
+
+        <div class="text-[11px] text-red-100/80 hidden sm:flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-heart text-cny-goldLight"></i>
+          <span>純手工現烤 · 滿 RM150 美里免運</span>
+        </div>
+      </div>
+
+      <!-- 主標題區 (連續點擊 5 下可觸發店主 PIN 碼解鎖) -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-cny-goldLight text-xs tracking-widest uppercase font-semibold mb-1">
+            ARTISAN CNY HOMEMADE BAKERY · 新春限定手作
+          </p>
+          <h1 id="brandSecretTrigger" onclick="handleSecretBrandTap()" title="𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027" class="font-serif text-2xl sm:text-3xl font-bold tracking-wide text-white flex items-center gap-2 select-none cursor-pointer">
+            <span>🏮 𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027</span>
+          </h1>
+          <p class="text-red-100/90 text-xs sm:text-sm mt-1">
+            手工年餅線上訂購與訂單查詢系統 · 每日新鮮現烤 · Miri 美里直送
+          </p>
+        </div>
+
+        <!-- 雙分頁切換按鈕 (Tab Navigation) -->
+        <div class="flex bg-black/25 p-1 rounded-2xl border border-cny-gold/30 self-start sm:self-end w-full sm:w-auto">
+          <button id="tabBtnOrder" onclick="switchTab('order')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-cny-gold to-[#E5C158] text-cny-redDark shadow">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span>線上訂購 Order</span>
+          </button>
+          <button id="tabBtnList" onclick="switchTab('list')" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-red-100 hover:text-white">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>查詢訂單 Get List</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="max-w-4xl w-full mx-auto px-4 pt-6 flex-1">
+
+    <!-- ==================== 分頁一：線上訂購 (Place Order) ==================== -->
+    <section id="viewOrder" class="animate-fade-in space-y-6">
+
+      <!-- 步驟 1：年餅商品目錄 -->
+      <div class="cny-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col gap-3 border-b border-amber-100 pb-4 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cny-red bg-cny-redLight px-2.5 py-1 rounded-lg">Step 1 · 挑選年餅</span>
+              <h2 class="font-serif text-xl font-bold text-cny-ink mt-1.5">𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 精選菜單 <span class="text-sm font-normal text-stone-500">Artisan Menu</span></h2>
+            </div>
+
+            <!-- 關鍵字搜尋框 -->
+            <div class="relative w-full sm:w-56">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+              <input type="text" id="productSearchInput" oninput="renderProductGrid()" placeholder="搜尋年餅口味（如：黄梨、毛毛虫）..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none text-xs" />
+            </div>
+          </div>
+
+          <!-- 分類篩選膠囊 (由 JS 動態更新數量) -->
+          <div id="categoryFilter" class="flex gap-1.5 overflow-x-auto no-scrollbar py-1">
+            <!-- JS 動態渲染分類按鈕 -->
+          </div>
+        </div>
+
+        <!-- 商品卡片網格 -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 由 JavaScript 動態渲染 -->
+        </div>
+      </div>
+
+      <!-- 步驟 2：取貨方式與出貨批次 -->
+      <div class="cny-card rounded-3xl p-5 sm:p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cny-red bg-cny-redLight px-2.5 py-1 rounded-lg">Step 2 · 取貨與批次</span>
+        <h2 class="font-serif text-xl font-bold text-cny-ink mt-1.5 mb-4">取貨方式與預計批次 <span class="text-sm font-normal text-stone-500">Delivery & Batch</span></h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- 取貨方式 -->
+          <div>
+            <label class="block text-sm font-bold text-stone-700 mb-2">選擇取貨方式 <span class="text-xs font-normal text-stone-400">Method</span></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="deliveryMethod" value="pickup" checked onchange="handleDeliveryChange()" class="peer sr-only" />
+                <div class="p-3.5 rounded-2xl border-2 border-stone-200 peer-checked:border-cny-red peer-checked:bg-cny-redLight/60 transition h-full flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-lg">🏪</span>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">免運費 Free</span>
+                  </div>
+                  <div class="font-bold text-sm text-cny-ink">美里市區自取</div>
+                  <div class="text-xs text-stone-500">Self-Pickup (Miri)</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="deliveryMethod" value="delivery" onchange="handleDeliveryChange()" class="peer sr-only" />
+                <div class="p-3.5 rounded-2xl border-2 border-stone-200 peer-checked:border-cny-red peer-checked:bg-cny-redLight/60 transition h-full flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-lg">🚚</span>
+                    <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">+ RM 8.00</span>
+                  </div>
+                  <div class="font-bold text-sm text-cny-ink">本地外送配送</div>
+                  <div class="text-xs text-stone-500">Local Delivery (滿RM150免運)</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- 出貨批次 -->
+          <div>
+            <label for="orderBatch" class="block text-sm font-bold text-stone-700 mb-2">預計取貨 / 出貨批次 <span class="text-xs font-normal text-stone-400">Batch Slot</span></label>
+            <select id="orderBatch" class="w-full p-3.5 rounded-2xl border-2 border-stone-200 bg-white focus:border-cny-red focus:outline-none text-sm font-medium text-cny-ink">
+              <option value="B1|第一批 (1月25日 - 1月31日)">第一批 Batch 1：1月25日 - 1月31日 (早鳥新鮮出爐)</option>
+              <option value="B2|第二批 (2月1日 - 2月7日)" selected>第二批 Batch 2：2月1日 - 2月7日 (熱門送禮檔期)</option>
+              <option value="B3|第三批 (2月8日 - 2月14日 除夕前)">第三批 Batch 3：2月8日 - 2月14日 (除夕前最後取貨)</option>
+            </select>
+            <p class="text-xs text-stone-500 mt-2 flex items-center gap-1.5">
+              <i class="fa-regular fa-clock text-cny-goldDark"></i>
+              <span>所有年餅均於取貨前 1-2 日新鮮烘焙裝罐。</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟 3：顧客資料與結帳明細 -->
+      <div class="cny-card rounded-3xl p-5 sm:p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cny-red bg-cny-redLight px-2.5 py-1 rounded-lg">Step 3 · 顧客資訊與結帳</span>
+        <h2 class="font-serif text-xl font-bold text-cny-ink mt-1.5 mb-4">填寫訂購人資料 <span class="text-sm font-normal text-stone-500">Customer Details</span></h2>
+
+        <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="custName" class="block text-sm font-bold text-stone-700 mb-1">訂購人姓名 <span class="text-xs text-stone-400">Full Name</span> <span class="text-red-600">*</span></label>
+              <input type="text" id="custName" required placeholder="例如：陳美玲 / Mei Ling" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-cny-red focus:ring-2 focus:ring-cny-red/20 focus:outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="custPhone" class="block text-sm font-bold text-stone-700 mb-1">聯絡電話 (WhatsApp) <span class="text-xs text-stone-400">Phone</span> <span class="text-red-600">*</span></label>
+              <input type="tel" id="custPhone" required placeholder="例如：012-3456789" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-cny-red focus:ring-2 focus:ring-cny-red/20 focus:outline-none text-sm" />
+            </div>
+          </div>
+
+          <!-- 送貨地址（選擇配送時顯示並必填） -->
+          <div id="addressFieldContainer" class="hidden animate-fade-in">
+            <label for="custAddress" class="block text-sm font-bold text-stone-700 mb-1">外送詳細地址 <span class="text-xs text-stone-400">Delivery Address (Miri Area)</span> <span class="text-red-600">*</span></label>
+            <textarea id="custAddress" rows="2" placeholder="請輸入完整門牌、路名與住宅區（例如：Lot 123, Jalan Pujut 7, 98000 Miri）" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-cny-red focus:ring-2 focus:ring-cny-red/20 focus:outline-none text-sm"></textarea>
+          </div>
+
+          <div>
+            <label for="custNote" class="block text-sm font-bold text-stone-700 mb-1">訂單備註 <span class="text-xs text-stone-400">Remarks (選填)</span></label>
+            <input type="text" id="custNote" placeholder="例如：需要附送新春賀卡、下午3點後方便收貨等..." class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-cny-red focus:ring-2 focus:ring-cny-red/20 focus:outline-none text-sm" />
+          </div>
+
+          <!-- 購物車即時摘要框 -->
+          <div class="bg-cny-cream border border-cny-gold/40 rounded-2xl p-4 mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm text-cny-ink flex items-center gap-1.5">
+                <i class="fa-solid fa-receipt text-cny-red"></i>
+                <span>已選購年餅清單 <span class="text-xs font-normal text-stone-500">Order Summary</span></span>
+              </span>
+              <button type="button" onclick="clearCart()" class="text-xs text-stone-500 hover:text-cny-red underline cursor-pointer">清空重選</button>
+            </div>
+
+            <div id="cartSummaryList" class="text-sm text-stone-600 space-y-1.5 border-y border-stone-200/80 py-3 my-2">
+              <p class="text-center text-stone-400 py-2 text-xs">尚未選擇任何年餅，請從上方目錄點選「+」加入</p>
+            </div>
+
+            <div class="space-y-1 text-sm pt-1">
+              <div class="flex justify-between text-stone-600">
+                <span>年餅小計 (Subtotal · <span id="summaryTotalQty">0</span> 罐)</span>
+                <span id="summarySubtotal" class="font-medium">RM 0.00</span>
+              </div>
+              <div class="flex justify-between text-stone-600">
+                <span>配送運費 (Delivery Fee)</span>
+                <span id="summaryDeliveryFee" class="font-medium">RM 0.00 (自取)</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2 border-t border-dashed border-stone-300">
+                <span class="font-bold text-base text-cny-ink">應付總金額 (Total)</span>
+                <span id="summaryGrandTotal" class="font-serif font-black text-2xl text-cny-red">RM 0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 送出按鈕 -->
+          <button type="submit" id="submitOrderBtn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-cny-redDark via-cny-red to-[#B92525] hover:brightness-110 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-cny-red/25 border border-cny-gold/50 transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-paper-plane text-cny-goldLight"></i>
+            <span>確認送出新年訂單 · Submit Order</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁二：查詢訂單 (Get List / Order Lookup) ==================== -->
+    <section id="viewList" class="hidden animate-fade-in space-y-6">
+
+      <!-- 僅管理員模式可見：各口味年餅總需求統計面板 (Flavor Tally) -->
+      <div id="adminProductionCard" class="hidden cny-card rounded-3xl overflow-hidden border-2 border-cny-gold">
+        <button type="button" onclick="toggleProductionSummary()" class="w-full px-5 py-4 bg-gradient-to-r from-amber-50 to-orange-50/70 flex items-center justify-between text-left hover:bg-amber-100/50 transition cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-cny-gold/20 border border-cny-gold/40 flex items-center justify-center text-cny-red font-bold">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-serif font-bold text-base text-cny-ink">📊 總備貨需求統計表 <span class="text-xs font-sans font-normal text-stone-500">Flavor Tally</span></h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cny-ink text-cny-gold">僅管理員可見</span>
+              </div>
+              <p class="text-xs text-stone-500">自動加總目前顯示訂單的各口味總罐數，方便廚房排程製作</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="prodTotalJarsBadge" class="px-2.5 py-1 rounded-full bg-cny-red text-white text-xs font-bold">總計 0 罐</span>
+            <i id="prodChevron" class="fa-solid fa-chevron-down text-stone-400 transition-transform duration-200 rotate-180"></i>
+          </div>
+        </button>
+
+        <div id="productionSummaryBody" class="px-5 pb-5 pt-3 border-t border-amber-100 bg-white">
+          <div id="productionGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <!-- JS 動態生成統計卡片 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 查詢條件與控制列 -->
+      <div class="cny-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-cny-ink">訂單列表與進度查詢 <span class="text-sm font-normal text-stone-500">Order Lookup</span></h2>
+            <p id="lookupSubtitle" class="text-xs text-stone-500 mt-0.5">請輸入您的手機號碼或訂單編號（如 JELISZ27-1024）查詢最新烘焙進度</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="fetchOrderList(true)" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+              <i id="refreshIcon" class="fa-solid fa-rotate"></i>
+              <span>重新整理 Sync</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 搜尋與篩選列 -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5">
+          <div class="sm:col-span-6 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+            <input type="text" id="searchQueryInput" oninput="renderOrders()" placeholder="輸入電話號碼 (如 012) 或訂單編號 (如 JELISZ27)..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 focus:border-cny-red focus:outline-none text-sm" />
+          </div>
+
+          <div class="sm:col-span-3">
+            <select id="filterBatchSelect" onchange="renderOrders()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-cny-red focus:outline-none text-sm text-stone-700">
+              <option value="all">所有出貨批次 (All Batches)</option>
+              <option value="B1">第一批 (1/25 - 1/31)</option>
+              <option value="B2">第二批 (2/01 - 2/07)</option>
+              <option value="B3">第三批 (2/08 - 2/14)</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-3">
+            <select id="filterStatusSelect" onchange="renderOrders()" class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-white focus:border-cny-red focus:outline-none text-sm text-stone-700">
+              <option value="all">所有訂單狀態 (All Status)</option>
+              <option value="Pending">待確認 Pending</option>
+              <option value="Baking">製作中 Baking</option>
+              <option value="Ready">可取貨 Ready</option>
+              <option value="Completed">已完成 Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 載入中狀態 -->
+        <div id="ordersLoadingState" class="hidden py-12 text-center">
+          <div class="inline-block w-8 h-8 border-4 border-cny-red border-t-cny-gold rounded-full animate-spin mb-2"></div>
+          <p class="text-sm text-stone-500 font-medium">正在從雲端資料庫讀取最新訂單資料...</p>
+        </div>
+
+        <!-- 訂單卡片列表 -->
+        <div id="ordersListContainer" class="space-y-4">
+          <!-- JS 動態渲染訂單 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 手機端底部懸浮快速結帳條 (僅在訂購頁且有商品時顯示) -->
+  <div id="mobileFloatingBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-cny-gold/40 px-4 py-3 shadow-[0_-8px_20px_rgba(0,0,0,0.08)] sm:hidden transition-transform duration-300 translate-y-full">
+    <div class="flex items-center justify-between gap-3 max-w-4xl mx-auto">
+      <div>
+        <div class="text-xs text-stone-500">已選 <span id="floatQty" class="font-bold text-cny-red">0</span> 罐年餅</div>
+        <div id="floatTotal" class="font-serif font-black text-lg text-cny-ink">RM 0.00</div>
+      </div>
+      <button type="button" onclick="scrollToCheckout()" class="px-5 py-2.5 rounded-xl bg-cny-red text-white font-bold text-sm shadow flex items-center gap-1.5 active:scale-95 transition">
+        <span>去填寫資料結帳</span>
+        <i class="fa-solid fa-arrow-down text-xs"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- 頁尾 -->
+  <footer class="max-w-4xl w-full mx-auto px-4 pt-8 pb-4 text-center text-xs text-stone-500">
+    <p class="font-serif text-cny-redDark font-semibold">恭賀新禧 · 萬事勝意 · Happy Chinese New Year</p>
+    <p class="mt-1">支援 Google Apps Script & Google Sheets 無伺服器雲端訂單管理</p>
+  </footer>
+
+  <!-- ==================== Modal 1: 訂單送出成功確認收據 ==================== -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-cny-gold animate-fade-in">
+      <!-- 頂部喜慶祝賀 -->
+      <div class="bg-gradient-to-r from-cny-redDark to-cny-red text-white p-5 text-center relative">
+        <div class="w-12 h-12 rounded-full bg-cny-gold text-cny-redDark flex items-center justify-center text-2xl mx-auto mb-2 shadow">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3 class="font-serif text-xl font-bold">訂單已成功送出！</h3>
+        <p class="text-xs text-red-100 mt-0.5">Order Submitted Successfully</p>
+      </div>
+
+      <!-- 收據明細內容 -->
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <div class="bg-cny-cream rounded-2xl p-3.5 border border-cny-gold/40 text-center">
+          <span class="text-xs text-stone-500 block">您的專屬訂單編號 (Order ID)</span>
+          <span id="receiptOrderId" class="font-mono font-bold text-lg text-cny-red tracking-wider select-all">JELISZ27-8821</span>
+          <span id="receiptSyncMode" class="block text-[11px] text-emerald-700 font-medium mt-1">✓ 已同步至雲端資料庫</span>
+        </div>
+
+        <div id="receiptDetails" class="text-sm space-y-2 text-stone-700">
+          <!-- JS 動態填入 -->
+        </div>
+
+        <div class="pt-2 flex flex-col gap-2">
+          <button type="button" onclick="copyReceiptForWhatsApp()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow cursor-pointer">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>複製 WhatsApp 訂單確認訊息</span>
+          </button>
+          <button type="button" onclick="closeReceiptAndGoToList()" class="w-full py-2.5 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm cursor-pointer">
+            前往「查詢訂單」查看狀態
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 1.5: 店主管理員 PIN 碼驗證彈窗 ==================== -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-xs w-full overflow-hidden shadow-2xl border-2 border-cny-gold animate-fade-in p-5 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-cny-ink text-cny-gold flex items-center justify-center text-xl mx-auto shadow">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h3 class="font-serif font-bold text-lg text-cny-ink">店主管理驗證</h3>
+        <p class="text-xs text-stone-500 mt-1">請輸入管理員 PIN 碼以解鎖後台（預設：2027）</p>
+      </div>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-3">
+        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="12" placeholder="輸入 PIN 碼..." class="w-full text-center tracking-widest font-mono text-lg px-4 py-2.5 rounded-xl border-2 border-stone-300 focus:border-cny-red focus:outline-none" />
+        <div class="flex gap-2">
+          <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-xs cursor-pointer">取消</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cny-red hover:bg-cny-redDark text-white font-bold text-xs shadow cursor-pointer">解鎖後台</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: 店家設定 / 菜單圖片管理 & GAS 串接助手 ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-cny-gold/60 animate-fade-in flex flex-col max-h-[92vh]">
+      <!-- Modal Header -->
+      <div class="bg-cny-ink text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-store text-cny-gold text-xl"></i>
+          <div>
+            <h3 class="font-bold text-base">𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 · 店家管理後台</h3>
+            <p class="text-xs text-stone-400">管理年餅品項/實拍圖片、新增口味，以及連結 Google Apps Script 雲端資料庫</p>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- 管理後台子分頁切換 -->
+      <div class="bg-stone-100 px-5 pt-3 border-b border-stone-200 flex gap-2">
+        <button type="button" id="adminTabMenuBtn" onclick="switchAdminTab('menu')" class="px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-cny-red border-t border-x border-stone-200 -mb-px cursor-pointer">
+          <i class="fa-solid fa-cookie-bite mr-1"></i> 品項與圖片管理 (新增 / 附圖 / 改價)
+        </button>
+        <button type="button" id="adminTabGasBtn" onclick="switchAdminTab('gas')" class="px-4 py-2 rounded-t-xl text-xs font-bold text-stone-600 hover:text-cny-ink cursor-pointer">
+          <i class="fa-brands fa-google-drive mr-1"></i> Google Apps Script 雲端串接
+        </button>
+      </div>
+
+      <!-- Sub-View A: 品項與圖片管理 (Menu & Photo Manager) -->
+      <div id="adminViewMenu" class="p-5 overflow-y-auto space-y-4 text-sm flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5">
+          <div>
+            <h4 class="font-bold text-cny-ink text-xs sm:text-sm">隨時新增年餅品項 & 替換實拍圖片</h4>
+            <p class="text-xs text-stone-500">支援直接從手機/電腦選擇照片上傳（自動壓縮優化），或貼上 Google Drive / 圖床連結。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openAddProductForm()" class="px-3.5 py-2 rounded-xl bg-cny-red hover:bg-cny-redDark text-white font-bold text-xs shadow flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-plus"></i>
+              <span>新增年餅品項</span>
+            </button>
+            <button type="button" onclick="syncMenuToGas()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow flex items-center gap-1.5 cursor-pointer" title="將目前菜單同步儲存至 Google Sheets">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>同步菜單至雲端</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 新增年餅品項摺疊表單 -->
+        <div id="addProductFormBox" class="hidden bg-cny-cream border-2 border-cny-gold/60 rounded-2xl p-4 space-y-3 animate-fade-in">
+          <div class="flex items-center justify-between">
+            <h5 class="font-bold text-sm text-cny-red"><i class="fa-solid fa-sparkles mr-1"></i> 新增年餅品項</h5>
+            <button type="button" onclick="closeAddProductForm()" class="text-xs text-stone-400 hover:text-stone-700 cursor-pointer">取消</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-stone-700 mb-1">中文品名 *</label>
+              <input type="text" id="newProdNameZh" placeholder="例如：杏仁瓦片 / 凤梨酥" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-stone-700 mb-1">英文品名 (選填)</label>
+              <input type="text" id="newProdNameEn" placeholder="例如：Almond Tuiles" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-stone-700 mb-1">分類 Category</label>
+              <select id="newProdCategory" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
+                <option value="招牌酥饼">招牌酥饼</option>
+                <option value="咸香脆口">咸香脆口</option>
+                <option value="传统古早">传统古早</option>
+                <option value="坚果脆片">坚果脆片</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">價格 (RM) *</label>
+                <input type="number" step="0.5" id="newProdPrice" value="26" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block font-bold text-stone-700 mb-1">規格 Spec</label>
+                <input type="text" id="newProdSpec" value="1罐 / 盒" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-stone-700 mb-1">口味簡介 (選填)</label>
+              <input type="text" id="newProdDesc" placeholder="簡短描述口感與特色..." class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-stone-700 mb-1">附加實拍圖片 (上傳圖片檔 或 貼上圖片網址)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold cursor-pointer inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>選擇照片上傳</span>
+                  <input type="file" accept="image/*" onchange="handleNewProductImageUpload(event)" class="hidden" />
+                </label>
+                <input type="text" id="newProdImageUrl" placeholder="或直接貼上 https://... 圖片網址" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-stone-300 bg-white font-mono" />
+              </div>
+              <div id="newProdImagePreview" class="mt-2 hidden">
+                <img src="" alt="預覽" class="h-20 w-28 object-cover rounded-xl border border-stone-300" />
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="confirmAddProduct()" class="px-4 py-2 rounded-xl bg-cny-red text-white font-bold text-xs shadow cursor-pointer">
+              確認加入菜單
+            </button>
+          </div>
+        </div>
+
+        <!-- 現有品項列表編輯區 -->
+        <div id="adminProductList" class="space-y-2.5">
+          <!-- JS 動態渲染可編輯品項列 -->
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-stone-200 text-xs">
+          <button type="button" onclick="resetProductsToDefault()" class="text-stone-500 hover:text-cny-red underline cursor-pointer">
+            恢復預設 15 款原始菜單
+          </button>
+          <span class="text-stone-400">所有修改會自動儲存於瀏覽器，並可同步至 Google Sheets</span>
+        </div>
+      </div>
+
+      <!-- Sub-View B: Google Apps Script 串接設定 -->
+      <div id="adminViewGas" class="hidden p-5 overflow-y-auto space-y-5 text-sm flex-1">
+        <!-- URL 輸入區 -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-3">
+          <div>
+            <label for="gasUrlInput" class="block font-bold text-cny-ink mb-1">
+              Google Apps Script Web App URL <span class="text-xs font-normal text-stone-500">(部署後的網頁應用程式網址)</span>
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2 mt-1.5">
+              <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs font-mono focus:border-cny-red focus:outline-none" />
+              <button type="button" onclick="saveGasUrl()" class="px-4 py-2.5 rounded-xl bg-cny-red hover:bg-cny-redDark text-white font-bold text-xs whitespace-nowrap transition cursor-pointer">
+                儲存並連線
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-amber-200/70">
+            <div>
+              <label for="customAdminPinInput" class="block text-xs font-bold text-cny-ink mb-1">管理員 PIN 碼 / 網址金鑰 (`?admin=密碼`)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="customAdminPinInput" value="2027" class="w-28 px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-mono" />
+                <button type="button" onclick="saveCustomAdminPin()" class="px-3 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold cursor-pointer">更新密碼</button>
+              </div>
+            </div>
+            <div class="flex flex-col justify-end">
+              <button type="button" onclick="copyAdminShareLink()" class="px-3 py-1.5 rounded-lg bg-white border border-cny-gold text-cny-ink hover:bg-amber-100 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-link text-cny-red"></i>
+                <span>複製店主專屬管理網址</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <p class="text-xs text-stone-500">若要給所有顧客自動連線，也可將網址填入程式碼頂端的 <code>DEFAULT_GAS_URL</code>。</p>
+            <button type="button" onclick="resetDemoData()" class="text-xs text-cny-red hover:underline cursor-pointer shrink-0">重置預設範例訂單</button>
+          </div>
+        </div>
+
+        <!-- 3 步驟教學 -->
+        <div>
+          <h4 class="font-bold text-cny-ink mb-2 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-cny-red text-white text-xs flex items-center justify-center">?</span>
+            <span>3 步驟快速建立免費 Google Sheets 雲端後端 (支援 Orders 訂單 & Menu 菜單雙向同步)：</span>
+          </h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-stone-600 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+            <li>前往 <strong>Google Drive</strong> 新增一份空白的 <strong>Google 試算表 (Google Sheets)</strong>。</li>
+            <li>點擊上方選單 <strong>「擴充功能 (Extensions)」 &rarr; 「Apps Script」</strong>，清空預設內容並貼上以下完整程式碼後儲存。</li>
+            <li>點擊右上角 <strong>「部署 (Deploy)」 &rarr; 「新增部署作業」</strong>，類型選「網頁應用程式」，執行身分選「我」，誰可以存取選 <strong>「所有人 (Anyone)」</strong>，複製產生的 <code>/exec</code> 網址貼入上方欄位即可！</li>
+          </ol>
+        </div>
+
+        <!-- Code.gs 程式碼區塊 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-xs text-stone-700 font-mono">Code.gs (雙工作表 Orders & Menu + 顧客隱私查詢保護)</span>
+            <button type="button" onclick="copyGasCode()" class="px-3 py-1 rounded-lg bg-cny-ink hover:bg-stone-700 text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-regular fa-copy"></i>
+              <span>一鍵複製程式碼</span>
+            </button>
+          </div>
+          <pre id="gasCodeBlock" class="bg-stone-900 text-emerald-300 p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed select-all max-h-60">// Google Apps Script - 𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 新年年餅訂購與查詢系統 (Code.gs)
+const ORDERS_SHEET = "Orders";
+const MENU_SHEET = "Menu";
+const ADMIN_SECRET_KEY = "2027"; // 與網頁端管理密碼一致
+
+function getOrCreateOrdersSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(ORDERS_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(ORDERS_SHEET);
+    sheet.appendRow([
+      "Timestamp", "OrderID", "CustomerName", "Phone",
+      "DeliveryMethod", "DeliveryAddress", "BatchSlot", "ItemsSummary",
+      "ItemsJSON", "Subtotal", "DeliveryFee", "TotalAmount",
+      "PaymentNote", "Status"
+    ]);
+    sheet.getRange(1, 1, 1, 14).setFontWeight("bold").setBackground("#9E1B1B").setFontColor("#FFFFFF");
+  }
+  return sheet;
+}
+
+function getOrCreateMenuSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(MENU_SHEET);
+  if (!sheet) {
+    sheet = ss.insertSheet(MENU_SHEET);
+    sheet.appendRow(["ID", "Name", "Category", "Weight", "Price", "Desc", "ImageURL", "Active"]);
+    sheet.getRange(1, 1, 1, 8).setFontWeight("bold").setBackground("#D4A359").setFontColor("#2A1A17");
+  }
+  return sheet;
+}
+
+// 接收前端請求 (POST): createOrder / updateStatus / saveMenu
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action || "createOrder";
+
+    // 1. 更新訂單狀態
+    if (action === "updateStatus") {
+      const sheet = getOrCreateOrdersSheet();
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][1]) === String(payload.orderId)) {
+          sheet.getRange(i + 1, 14).setValue(payload.status);
+          return ContentService.createTextOutput(JSON.stringify({ success: true }))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({ success: false, error: "找不到該訂單編號" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. 同步更新菜單與圖片連結至 Menu 工作表
+    if (action === "saveMenu" || action === "syncMenu") {
+      const sheet = getOrCreateMenuSheet();
+      sheet.clearContents();
+      sheet.appendRow(["ID", "Name", "Category", "Weight", "Price", "Desc", "ImageURL", "Active"]);
+      sheet.getRange(1, 1, 1, 8).setFontWeight("bold").setBackground("#D4A359").setFontColor("#2A1A17");
+      const products = payload.products || [];
+      products.forEach(p => {
+        sheet.appendRow([
+          p.id,
+          p.nameZh + (p.nameEn ? " | " + p.nameEn : ""),
+          p.category,
+          p.spec || "1罐 / 盒",
+          p.price,
+          p.desc || "",
+          p.imageUrl || "",
+          p.active !== false
+        ]);
+      });
+      return ContentService.createTextOutput(JSON.stringify({ success: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. 預設：寫入新訂單
+    const sheet = getOrCreateOrdersSheet();
+    const now = Utilities.formatDate(new Date(), "Asia/Kuala_Lumpur", "yyyy-MM-dd HH:mm:ss");
+    sheet.appendRow([
+      now,
+      payload.orderId,
+      payload.name,
+      "'" + payload.phone,
+      payload.method,
+      payload.address || "-",
+      payload.batch,
+      payload.itemsSummary,
+      JSON.stringify(payload.items),
+      payload.subtotal,
+      payload.deliveryFee,
+      payload.totalAmount,
+      payload.note || "",
+      payload.status || "Pending"
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      orderId: payload.orderId
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      error: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// 回傳菜單或訂單列表 (GET)
+function doGet(e) {
+  try {
+    const params = (e && e.parameter) ? e.parameter : {};
+    const action = params.action || "getOrders";
+
+    // 读取云端 Menu 工作表
+    const menuSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MENU_SHEET);
+    let menu = null;
+    if (menuSheet && menuSheet.getLastRow() > 1) {
+      const mRows = menuSheet.getDataRange().getValues();
+      menu = [];
+      for (let j = 1; j < mRows.length; j++) {
+        const mr = mRows[j];
+        if (!mr[0]) continue;
+        const nameParts = String(mr[1]).split("|");
+        menu.push({
+          id: String(mr[0]),
+          nameZh: nameParts[0].trim(),
+          nameEn: nameParts[1] ? nameParts[1].trim() : "",
+          category: String(mr[2]),
+          spec: String(mr[3]),
+          price: Number(mr[4]) || 0,
+          desc: String(mr[5]),
+          imageUrl: String(mr[6]),
+          active: mr[7] !== false && String(mr[7]).toLowerCase() !== "false"
+        });
+      }
+    }
+
+    if (action === "getMenu") {
+      return ContentService.createTextOutput(JSON.stringify({
+        success: true,
+        menu: menu || []
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 讀取訂單（若有正確 adminKey 回傳全部，否則僅依電話或訂單編號過濾保護顧客隱私）
+    const isAdmin = String(params.adminKey || "") === ADMIN_SECRET_KEY;
+    const queryPhone = String(params.phone || "").trim().toLowerCase();
+    const queryOrderId = String(params.orderId || "").trim().toLowerCase();
+
+    const sheet = getOrCreateOrdersSheet();
+    const rows = sheet.getDataRange().getValues();
+    const orders = [];
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      if (!r[1]) continue;
+
+      const orderId = String(r[1]);
+      const phone = String(r[3]).replace(/^'/, "");
+
+      if (!isAdmin) {
+        const matchPhone = queryPhone && phone.toLowerCase().includes(queryPhone);
+        const matchId = queryOrderId && orderId.toLowerCase().includes(queryOrderId);
+        if (!matchPhone && !matchId) continue;
+      }
+
+      let parsedItems = [];
+      try { parsedItems = JSON.parse(r[8]); } catch (err) {}
+
+      orders.push({
+        timestamp: String(r[0]),
+        orderId: orderId,
+        name: String(r[2]),
+        phone: phone,
+        method: String(r[4]),
+        address: String(r[5]),
+        batch: String(r[6]),
+        itemsSummary: String(r[7]),
+        items: parsedItems,
+        subtotal: Number(r[9]) || 0,
+        deliveryFee: Number(r[10]) || 0,
+        totalAmount: Number(r[11]) || 0,
+        note: String(r[12]),
+        status: String(r[13] || "Pending")
+      });
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({
+      success: true,
+      orders: orders.reverse(),
+      menu: menu
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      success: false,
+      error: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂 Toast 提示訊息框 (取代 alert) -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== 0. 雲端部署設定常數 (上架 Netlify / Cloudflare Pages 時可在此直接填入網址) ====================
+    const CONFIG = {
+      // 部署 Google Apps Script 後，將產生的 https://script.google.com/macros/s/.../exec 貼在下方引號內，所有顧客打開網站就會自動連線！
+      DEFAULT_GAS_URL: 'https://script.google.com/macros/s/AKfycbxzkCfxX61-JahqMBGhzKmv5fjhq5LP96N4nuYv_pw7WXB1ZrON-Rvn_sBrnpUKRdsG/exec',
+      DEFAULT_ADMIN_PIN: '2027'
+    };
+
+    // ==================== 1. 𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 預設 15 款年餅資料定義 ====================
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'earl-grey-pineapple',
+        nameZh: '伯爵黄梨',
+        nameEn: 'Earl Grey Pineapple Tart',
+        category: '招牌酥饼',
+        spec: '1罐 / 盒',
+        price: 32,
+        badge: '人氣招牌',
+        emoji: '🍍',
+        accent: '#D97706',
+        imageUrl: '',
+        active: true,
+        desc: '清香佛手柑伯爵茶融入純牛油酥皮，包裹酸甜微纖維手工凤梨馅，茶香解腻。'
+      },
+      {
+        id: 'cheese-pineapple',
+        nameZh: '芝士黄梨',
+        nameEn: 'Cheese Pineapple Tart',
+        category: '招牌酥饼',
+        spec: '1罐 / 盒',
+        price: 32,
+        badge: '濃郁必買',
+        emoji: '🧀',
+        accent: '#EAB308',
+        imageUrl: '',
+        active: true,
+        desc: '香浓帕玛森芝士外皮咸香酥松，搭配金黄慢熬凤梨内馅，咸甜交织层次丰富。'
+      },
+      {
+        id: 'momo-ball',
+        nameZh: '莫莫球',
+        nameEn: 'Kuih Bangkit / Momo Ball',
+        category: '传统古早',
+        spec: '1罐 / 盒',
+        price: 25,
+        badge: '入口即化',
+        emoji: '⚪',
+        accent: '#A8A29E',
+        imageUrl: '',
+        active: true,
+        desc: '经典南洋椰香木薯粉小圆球，轻咬即化、满口醇厚椰奶香，老少咸宜。'
+      },
+      {
+        id: 'milky-caterpillar',
+        nameZh: '奶香毛毛虫',
+        nameEn: 'Milky Caterpillar Cookies',
+        category: '招牌酥饼',
+        spec: '1罐 / 盒',
+        price: 26,
+        badge: '可愛造型',
+        emoji: '🐛',
+        accent: '#F59E0B',
+        imageUrl: '',
+        active: true,
+        desc: '纯正纽西兰牛油与香浓奶粉烘焙，造型俏皮可爱，酥脆奶香让人一口接一口。'
+      },
+      {
+        id: 'matcha-caterpillar',
+        nameZh: '绿茶毛毛虫',
+        nameEn: 'Matcha Caterpillar Cookies',
+        category: '招牌酥饼',
+        spec: '1罐 / 盒',
+        price: 28,
+        badge: '宇治茶香',
+        emoji: '🍵',
+        accent: '#16A34A',
+        imageUrl: '',
+        active: true,
+        desc: '严选优质绿茶粉调制，微苦回甘的抹茶清香平衡奶香酥皮，清爽不甜腻。'
+      },
+      {
+        id: 'cranberry-cashew-cornflakes',
+        nameZh: '蔓越莓腰果玉米脆',
+        nameEn: 'Cranberry Cashew Cornflakes',
+        category: '坚果脆片',
+        spec: '1罐 / 盒',
+        price: 28,
+        badge: '豐富堅果',
+        emoji: '🥣',
+        accent: '#DC2626',
+        imageUrl: '',
+        active: true,
+        desc: '香脆蜂蜜玉米片结合酸甜蔓越莓干与香烤腰果碎，口感酥脆富有果香。'
+      },
+      {
+        id: 'green-pea-cookie',
+        nameZh: '青豆酥',
+        nameEn: 'Green Pea Cookies',
+        category: '传统古早',
+        spec: '1罐 / 盒',
+        price: 24,
+        badge: '傳統古早',
+        emoji: '🟢',
+        accent: '#15803D',
+        imageUrl: '',
+        active: true,
+        desc: '翠绿浓郁青豆粉制成，咸甜适中、松化酥香，长辈拜年茶点首选。'
+      },
+      {
+        id: 'snowflake-crisp',
+        nameZh: '雪花酥',
+        nameEn: 'Snowflake Crisp',
+        category: '坚果脆片',
+        spec: '1罐 / 盒',
+        price: 28,
+        badge: '奶香Q脆',
+        emoji: '❄️',
+        accent: '#0284C7',
+        imageUrl: '',
+        active: true,
+        desc: '浓浓奶香牛轧包裹香脆饼干、坚果与酸甜果干，软糯中带酥脆的迷人口感。'
+      },
+      {
+        id: 'golden-roll',
+        nameZh: '黄金卷',
+        nameEn: 'Golden Love Letters / Kuih Kapit',
+        category: '传统古早',
+        spec: '1罐 / 盒',
+        price: 24,
+        badge: '金黃酥脆',
+        emoji: '🥖',
+        accent: '#CA8A04',
+        imageUrl: '',
+        active: true,
+        desc: '浓浓蛋香与新鲜椰浆烘烤成金黄色蛋卷，薄脆香甜，寓意新年黄金满屋。'
+      },
+      {
+        id: 'dried-shrimp-roll',
+        nameZh: '虾米卷',
+        nameEn: 'Spicy Dried Shrimp Rolls',
+        category: '咸香脆口',
+        spec: '1罐 / 盒',
+        price: 26,
+        badge: '微辣開胃',
+        emoji: '🦐',
+        accent: '#EA580C',
+        imageUrl: '',
+        active: true,
+        desc: '秘制炒香参巴虾米馅料手工卷制炸至金黄，香辣酥脆、越嚼越香。'
+      },
+      {
+        id: 'ngaku-chips',
+        nameZh: '芽菇脆片',
+        nameEn: 'Arrowhead / Ngaku Chips',
+        category: '咸香脆口',
+        spec: '1罐 / 盒',
+        price: 24,
+        badge: '新年限定',
+        emoji: '🥔',
+        accent: '#B45309',
+        imageUrl: '',
+        active: true,
+        desc: '新年时令新鲜芽菇薄切现炸，天然清甜微带甘香，薄脆爽口完全不油腻。'
+      },
+      {
+        id: 'seaweed-roll',
+        nameZh: '紫菜卷',
+        nameEn: 'Crispy Seaweed Rolls',
+        category: '咸香脆口',
+        spec: '1罐 / 盒',
+        price: 22,
+        badge: '追劇必備',
+        emoji: '🌿',
+        accent: '#047857',
+        imageUrl: '',
+        active: true,
+        desc: '大片紫菜搭配薄脆春卷皮金黄油炸，海味十足、卡滋卡滋超涮嘴。'
+      },
+      {
+        id: 'crabstick-chips',
+        nameZh: '炸蟹条',
+        nameEn: 'Crispy Crabstick Crackers',
+        category: '咸香脆口',
+        spec: '1罐 / 盒',
+        price: 22,
+        badge: '大人小孩愛',
+        emoji: '🦀',
+        accent: '#E11D48',
+        imageUrl: '',
+        active: true,
+        desc: '手撕细丝蟹柳条炸至香酥脆口，鲜甜咸香，过年聚会聊天最佳零嘴。'
+      },
+      {
+        id: 'black-sesame-roll',
+        nameZh: '芝麻蛋卷',
+        nameEn: 'Black Sesame Egg Rolls',
+        category: '传统古早',
+        spec: '1罐 / 盒',
+        price: 25,
+        badge: '醇厚芝麻',
+        emoji: '⚫',
+        accent: '#374151',
+        imageUrl: '',
+        active: true,
+        desc: '洒满烘焙黑芝麻的香脆蛋卷，每一口都散发浓郁坚果芝麻香气。'
+      },
+      {
+        id: 'nyonya-acar',
+        nameZh: 'Acar',
+        nameEn: 'Homemade Nyonya Acar 娘惹阿杂',
+        category: '咸香脆口',
+        spec: '1罐 / 瓶',
+        price: 22,
+        badge: '解膩神器',
+        emoji: '🥗',
+        accent: '#C2410C',
+        imageUrl: '',
+        active: true,
+        desc: '传统娘惹秘方腌制黄瓜、红萝卜与芝麻花生碎，酸甜微辣爽脆，年夜饭最佳开胃小菜。'
+      }
+    ];
+
+    // ==================== 2. 狀態管理與本地儲存鍵值 ====================
+    const STORAGE_KEY_GAS_URL = 'jelisz27_gas_url_v1';
+    const STORAGE_KEY_DEMO_ORDERS = 'jelisz27_demo_orders_v1';
+    const STORAGE_KEY_PRODUCTS = 'jelisz27_products_v1';
+    const STORAGE_KEY_ADMIN_PIN = 'jelisz27_admin_pin_v1';
+    const SESSION_KEY_ADMIN_UNLOCKED = 'jelisz27_admin_unlocked';
+
+    let productsList = [];
+    let cart = {}; // { productId: quantity }
+    let currentCategory = 'all';
+    let allOrders = [];
+    let isAdminUnlocked = false;
+    let lastSubmittedOrder = null;
+    let tempNewProdImage = '';
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+
+    // 預設範例訂單（Demo 模式下讓使用者立即體驗 Get List 查詢與備貨總表）
+    const DEFAULT_DEMO_ORDERS = [
+      {
+        orderId: 'JELISZ27-1024',
+        timestamp: '2026-12-10 14:20',
+        name: '林志強 / Lim',
+        phone: '016-8723411',
+        method: '自取 Self-Pickup',
+        batch: 'B1|第一批 (1月25日 - 1月31日)',
+        address: '-',
+        items: [
+          { id: 'earl-grey-pineapple', name: '伯爵黄梨', qty: 2, price: 32 },
+          { id: 'cheese-pineapple', name: '芝士黄梨', qty: 2, price: 32 },
+          { id: 'ngaku-chips', name: '芽菇脆片', qty: 1, price: 24 }
+        ],
+        itemsSummary: '伯爵黄梨 x2, 芝士黄梨 x2, 芽菇脆片 x1',
+        totalQty: 5,
+        subtotal: 152,
+        deliveryFee: 0,
+        totalAmount: 152,
+        note: '上午11點左右去拿',
+        status: 'Baking'
+      },
+      {
+        orderId: 'JELISZ27-2058',
+        timestamp: '2026-12-11 09:45',
+        name: '黃淑芬 / Wong',
+        phone: '012-8891122',
+        method: '外送 Local Delivery',
+        batch: 'B2|第二批 (2月1日 - 2月7日)',
+        address: 'Lot 882, Taman Tunku, 98000 Miri',
+        items: [
+          { id: 'milky-caterpillar', name: '奶香毛毛虫', qty: 2, price: 26 },
+          { id: 'matcha-caterpillar', name: '绿茶毛毛虫', qty: 2, price: 28 },
+          { id: 'dried-shrimp-roll', name: '虾米卷', qty: 2, price: 26 }
+        ],
+        itemsSummary: '奶香毛毛虫 x2, 绿茶毛毛虫 x2, 虾米卷 x2',
+        totalQty: 6,
+        subtotal: 160,
+        deliveryFee: 0,
+        totalAmount: 160,
+        note: '送禮用，請幫忙分開裝袋',
+        status: 'Pending'
+      },
+      {
+        orderId: 'JELISZ27-1089',
+        timestamp: '2026-12-12 18:10',
+        name: '張家豪 / Chong',
+        phone: '019-8156677',
+        method: '自取 Self-Pickup',
+        batch: 'B1|第一批 (1月25日 - 1月31日)',
+        address: '-',
+        items: [
+          { id: 'cranberry-cashew-cornflakes', name: '蔓越莓腰果玉米脆', qty: 2, price: 28 },
+          { id: 'snowflake-crisp', name: '雪花酥', qty: 1, price: 28 },
+          { id: 'nyonya-acar', name: 'Acar', qty: 2, price: 22 }
+        ],
+        itemsSummary: '蔓越莓腰果玉米脆 x2, 雪花酥 x1, Acar x2',
+        totalQty: 5,
+        subtotal: 128,
+        deliveryFee: 0,
+        totalAmount: 128,
+        note: '',
+        status: 'Ready'
+      }
+    ];
+
+    // ==================== 3. 初始化頁面與隱藏管理員驗證 ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initAdminStateFromUrlOrSession();
+      initProductsStorage();
+      initConnectionBadge();
+      renderCategoryPills();
+      renderProductGrid();
+      updateCartSummary();
+      initDemoStorage();
+
+      // 若已設定 Google Apps Script 網址，自動從雲端 Menu 工作表同步最新價格與圖片
+      if (getGasUrl()) {
+        await fetchCloudMenuSilently();
+      }
+    });
+
+    function getAdminPin() {
+      return (localStorage.getItem(STORAGE_KEY_ADMIN_PIN) || CONFIG.DEFAULT_ADMIN_PIN).trim();
+    }
+
+    function initAdminStateFromUrlOrSession() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const adminParam = urlParams.get('admin');
+      const expectedPin = getAdminPin();
+
+      if (adminParam && adminParam === expectedPin) {
+        setAdminUnlocked(true, false);
+      } else if (sessionStorage.getItem(SESSION_KEY_ADMIN_UNLOCKED) === '1') {
+        setAdminUnlocked(true, false);
+      } else {
+        setAdminUnlocked(false, false);
+      }
+    }
+
+    function setAdminUnlocked(unlocked, notify = true) {
+      isAdminUnlocked = unlocked;
+      const topBar = document.getElementById('adminTopBar');
+      const prodCard = document.getElementById('adminProductionCard');
+      const lookupSubtitle = document.getElementById('lookupSubtitle');
+
+      if (unlocked) {
+        sessionStorage.setItem(SESSION_KEY_ADMIN_UNLOCKED, '1');
+        topBar.classList.remove('hidden');
+        prodCard.classList.remove('hidden');
+        if (lookupSubtitle) {
+          lookupSubtitle.textContent = '管理員模式：顯示所有客戶訂單與總備貨需求統計，可直接切換訂單狀態';
+        }
+        if (notify) showToast('已解鎖店主管理模式！', 'success');
+      } else {
+        sessionStorage.removeItem(SESSION_KEY_ADMIN_UNLOCKED);
+        topBar.classList.add('hidden');
+        prodCard.classList.add('hidden');
+        if (lookupSubtitle) {
+          lookupSubtitle.textContent = '請輸入您的手機號碼或訂單編號（如 JELISZ27-1024）查詢最新烘焙進度';
+        }
+      }
+
+      if (!document.getElementById('viewList').classList.contains('hidden')) {
+        fetchOrderList(false);
+      }
+    }
+
+    // 秘密觸發器：連續點擊主標題 5 次開啟 PIN 碼輸入框
+    function handleSecretBrandTap() {
+      if (isAdminUnlocked) {
+        openSettingsModal();
+        return;
+      }
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        openPinModal();
+      } else {
+        brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 2500);
+      }
+    }
+
+    function openPinModal() {
+      const modal = document.getElementById('pinModal');
+      const input = document.getElementById('adminPinInput');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById('pinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyAdminPin(e) {
+      e.preventDefault();
+      const entered = document.getElementById('adminPinInput').value.trim();
+      if (entered === getAdminPin()) {
+        closePinModal();
+        setAdminUnlocked(true, true);
+      } else {
+        showToast('PIN 碼錯誤，請重新輸入', 'error');
+        document.getElementById('adminPinInput').value = '';
+      }
+    }
+
+    function exitAdminMode() {
+      setAdminUnlocked(false, false);
+      // 清除網址列上的 ?admin= 參數
+      if (window.history && window.location.search.includes('admin=')) {
+        const cleanUrl = window.location.pathname;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+      showToast('已退出管理模式，恢復一般顧客視角', 'info');
+    }
+
+    function initProductsStorage() {
+      const saved = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+      if (saved) {
+        try {
+          productsList = JSON.parse(saved);
+        } catch (e) {
+          productsList = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        }
+      } else {
+        productsList = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        saveProductsToStorage();
+      }
+    }
+
+    function saveProductsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(productsList));
+      } catch (e) {
+        showToast('瀏覽器儲存空間已滿，建議改用外部圖片網址或先同步至 Google Sheets', 'error');
+      }
+    }
+
+    function initDemoStorage() {
+      if (!localStorage.getItem(STORAGE_KEY_DEMO_ORDERS)) {
+        localStorage.setItem(STORAGE_KEY_DEMO_ORDERS, JSON.stringify(DEFAULT_DEMO_ORDERS));
+      }
+    }
+
+    function getGasUrl() {
+      const localUrl = (localStorage.getItem(STORAGE_KEY_GAS_URL) || '').trim();
+      return localUrl || (CONFIG.DEFAULT_GAS_URL || '').trim();
+    }
+
+    function initConnectionBadge() {
+      const url = getGasUrl();
+      const badge = document.getElementById('connectionBadge');
+      const urlInput = document.getElementById('gasUrlInput');
+      const pinInput = document.getElementById('customAdminPinInput');
+      if (urlInput) urlInput.value = url;
+      if (pinInput) pinInput.value = getAdminPin();
+
+      if (url) {
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>已連線 Google Sheets 雲端資料庫 (Live Sync)</span>
+        `;
+      } else {
+        badge.innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span>演示測試模式 (Local Demo Mode)</span>
+        `;
+      }
+    }
+
+    async function fetchCloudMenuSilently() {
+      const gasUrl = getGasUrl();
+      if (!gasUrl) return;
+      try {
+        const sep = gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasUrl}${sep}action=getMenu`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.menu) && data.menu.length > 0) {
+          productsList = data.menu;
+          saveProductsToStorage();
+          renderCategoryPills();
+          renderProductGrid();
+        }
+      } catch (err) {
+        console.warn('背景讀取雲端菜單略過：', err);
+      }
+    }
+
+    // ==================== 4. 分頁切換邏輯 ====================
+    function switchTab(tab) {
+      const viewOrder = document.getElementById('viewOrder');
+      const viewList = document.getElementById('viewList');
+      const btnOrder = document.getElementById('tabBtnOrder');
+      const btnList = document.getElementById('tabBtnList');
+      const floatingBar = document.getElementById('mobileFloatingBar');
+
+      const activeClasses = ['bg-gradient-to-r', 'from-cny-gold', 'to-[#E5C158]', 'text-cny-redDark', 'shadow'];
+      const inactiveClasses = ['text-red-100', 'hover:text-white'];
+
+      if (tab === 'order') {
+        viewOrder.classList.remove('hidden');
+        viewList.classList.add('hidden');
+        btnOrder.classList.add(...activeClasses);
+        btnOrder.classList.remove(...inactiveClasses);
+        btnList.classList.remove(...activeClasses);
+        btnList.classList.add(...inactiveClasses);
+        updateCartSummary();
+      } else {
+        viewOrder.classList.add('hidden');
+        viewList.classList.remove('hidden');
+        btnList.classList.add(...activeClasses);
+        btnList.classList.remove(...inactiveClasses);
+        btnOrder.classList.remove(...activeClasses);
+        btnOrder.classList.add(...inactiveClasses);
+        floatingBar.classList.add('translate-y-full');
+        fetchOrderList(false);
+      }
+    }
+
+    // ==================== 5. 商品圖片占位插畫與渲染 ====================
+    function buildProductVisualHtml(product) {
+      if (product.imageUrl && product.imageUrl.trim() !== '') {
+        return `
+          <div class="relative w-full h-40 bg-amber-50 overflow-hidden rounded-t-2xl group">
+            <img src="${escapeHtml(product.imageUrl)}" alt="${escapeHtml(product.nameZh)}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+            <div style="display:none;" class="w-full h-full flex-col items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 text-center p-3">
+              <span class="text-4xl mb-1">${product.emoji || '🍪'}</span>
+              <span class="text-[11px] font-medium text-stone-400">圖片載入失敗 · 顯示預設圖示</span>
+            </div>
+            <span class="absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cny-red/90 text-white shadow backdrop-blur-xs">
+              ${escapeHtml(product.category)}
+            </span>
+            ${product.badge ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-cny-gold text-cny-redDark shadow">${escapeHtml(product.badge)}</span>` : ''}
+          </div>
+        `;
+      }
+
+      // 尚未附加實拍圖時的高質感新春窗花插畫展示區
+      return `
+        <div class="relative w-full h-36 bg-gradient-to-br from-[#FFF9EE] via-[#FDF2E3] to-[#FBE7D0] overflow-hidden rounded-t-2xl border-b border-amber-100/80 flex flex-col items-center justify-center p-3">
+          <!-- 裝飾性金色同心圓 -->
+          <div class="absolute w-28 h-28 rounded-full border border-dashed border-cny-gold/40 pointer-events-none"></div>
+          <div class="absolute w-20 h-20 rounded-full bg-white/70 shadow-inner pointer-events-none"></div>
+
+          <span class="relative z-10 text-4xl drop-shadow-xs mb-1">${product.emoji || '🍪'}</span>
+          <span class="relative z-10 text-[10px] font-serif tracking-wider text-cny-goldDark/80 font-semibold">𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 𝟮𝟬𝟮𝟳</span>
+
+          <span class="absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/90 text-cny-red border border-cny-red/20">
+            ${escapeHtml(product.category)}
+          </span>
+          ${product.badge ? `<span class="absolute top-2.5 right-2.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300/60">${escapeHtml(product.badge)}</span>` : ''}
+        </div>
+      `;
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryFilter');
+      const activeProducts = productsList.filter(p => p.active !== false);
+      const categories = ['all', '招牌酥饼', '咸香脆口', '传统古早', '坚果脆片'];
+
+      container.innerHTML = categories.map(cat => {
+        const count = cat === 'all'
+          ? activeProducts.length
+          : activeProducts.filter(p => p.category === cat).length;
+        const label = cat === 'all' ? `全部 (${count})` : `${cat} (${count})`;
+        const isActive = currentCategory === cat;
+
+        return `
+          <button type="button" onclick="filterProducts('${cat}')" data-cat="${cat}"
+            class="cat-pill px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition cursor-pointer ${isActive ? 'font-bold bg-cny-red text-white shadow-xs' : 'font-medium bg-stone-100 text-stone-600 hover:bg-amber-100'}">
+            ${label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterProducts(category) {
+      currentCategory = category;
+      renderCategoryPills();
+      renderProductGrid();
+    }
+
+    function renderProductGrid() {
+      const grid = document.getElementById('productGrid');
+      const keyword = (document.getElementById('productSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = productsList.filter(p => {
+        if (p.active === false) return false;
+        const matchCat = currentCategory === 'all' || p.category === currentCategory;
+        const matchKey = !keyword ||
+          p.nameZh.toLowerCase().includes(keyword) ||
+          (p.nameEn && p.nameEn.toLowerCase().includes(keyword)) ||
+          (p.desc && p.desc.toLowerCase().includes(keyword));
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-10 bg-stone-50 rounded-2xl border border-dashed border-stone-200">
+            <p class="text-sm font-bold text-stone-600">找不到符合「${escapeHtml(keyword)}」的年餅口味</p>
+            <button type="button" onclick="document.getElementById('productSearchInput').value=''; filterProducts('all');" class="mt-2 text-xs text-cny-red underline cursor-pointer">顯示全部年餅</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(product => {
+        const qty = cart[product.id] || 0;
+        const isSelected = qty > 0;
+
+        return `
+          <div class="rounded-2xl border transition-all flex flex-col justify-between overflow-hidden ${isSelected ? 'border-cny-red ring-2 ring-cny-red/15 bg-cny-redLight/20 shadow-md' : 'border-stone-200/90 bg-white hover:border-cny-gold hover:shadow-sm'}">
+            <div>
+              ${buildProductVisualHtml(product)}
+              <div class="p-4 pb-2">
+                <h3 class="font-bold text-base text-cny-ink leading-snug">${escapeHtml(product.nameZh)}</h3>
+                <p class="text-xs text-stone-400 font-medium">${escapeHtml(product.nameEn || '')}</p>
+                <p class="text-xs text-stone-600 mt-2 leading-relaxed line-clamp-2">${escapeHtml(product.desc || '')}</p>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4 pt-2 mt-1 flex items-center justify-between gap-2 border-t border-stone-100">
+              <div>
+                <div class="text-[11px] text-stone-400">${escapeHtml(product.spec || '1罐 / 盒')}</div>
+                <div class="font-serif font-bold text-lg text-cny-red">RM ${Number(product.price).toFixed(2)}</div>
+              </div>
+
+              <!-- 數量增減器 -->
+              <div class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl border border-stone-200">
+                <button type="button" onclick="changeQty('${product.id}', -1)" aria-label="減少數量" class="w-8 h-8 rounded-lg bg-white hover:bg-stone-50 active:scale-90 text-stone-700 font-bold shadow-xs flex items-center justify-center transition cursor-pointer">
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+                <span class="w-7 text-center font-bold text-sm text-cny-ink select-none">${qty}</span>
+                <button type="button" onclick="changeQty('${product.id}', 1)" aria-label="增加數量" class="w-8 h-8 rounded-lg bg-cny-red hover:bg-cny-redDark active:scale-90 text-white font-bold shadow-xs flex items-center justify-center transition cursor-pointer">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeQty(productId, delta) {
+      const current = cart[productId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete cart[productId];
+      } else {
+        cart[productId] = next;
+      }
+      renderProductGrid();
+      updateCartSummary();
+    }
+
+    function clearCart() {
+      cart = {};
+      renderProductGrid();
+      updateCartSummary();
+      showToast('已清空所選年餅', 'info');
+    }
+
+    function handleDeliveryChange() {
+      const method = document.querySelector('input[name="deliveryMethod"]:checked').value;
+      const addrContainer = document.getElementById('addressFieldContainer');
+      const addrInput = document.getElementById('custAddress');
+
+      if (method === 'delivery') {
+        addrContainer.classList.remove('hidden');
+        addrInput.required = true;
+      } else {
+        addrContainer.classList.add('hidden');
+        addrInput.required = false;
+      }
+      updateCartSummary();
+    }
+
+    function calculateCartTotals() {
+      let totalQty = 0;
+      let subtotal = 0;
+      const items = [];
+
+      productsList.forEach(p => {
+        const qty = cart[p.id] || 0;
+        if (qty > 0) {
+          totalQty += qty;
+          subtotal += qty * Number(p.price);
+          items.push({
+            id: p.id,
+            name: p.nameZh,
+            nameEn: p.nameEn,
+            qty: qty,
+            price: Number(p.price),
+            lineTotal: qty * Number(p.price)
+          });
+        }
+      });
+
+      const method = document.querySelector('input[name="deliveryMethod"]:checked').value;
+      let deliveryFee = 0;
+      let deliveryNote = 'RM 0.00 (自取)';
+
+      if (method === 'delivery') {
+        if (subtotal >= 150) {
+          deliveryFee = 0;
+          deliveryNote = 'RM 0.00 (滿RM150免運)';
+        } else if (subtotal > 0) {
+          deliveryFee = 8;
+          deliveryNote = 'RM 8.00';
+        } else {
+          deliveryFee = 8;
+          deliveryNote = 'RM 8.00 (滿RM150免運)';
+        }
+      }
+
+      const totalAmount = subtotal + deliveryFee;
+      return { items, totalQty, subtotal, deliveryFee, deliveryNote, totalAmount, method };
+    }
+
+    function updateCartSummary() {
+      const { items, totalQty, subtotal, deliveryNote, totalAmount } = calculateCartTotals();
+      const listEl = document.getElementById('cartSummaryList');
+
+      if (items.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-stone-400 py-2 text-xs">尚未選擇任何年餅，請從上方目錄點選「+」加入</p>`;
+      } else {
+        listEl.innerHTML = items.map(item => `
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="text-stone-700 font-medium">${escapeHtml(item.name)} <span class="text-cny-red font-bold">x ${item.qty}</span></span>
+            <span class="font-semibold text-stone-800">RM ${item.lineTotal.toFixed(2)}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('summaryTotalQty').textContent = totalQty;
+      document.getElementById('summarySubtotal').textContent = `RM ${subtotal.toFixed(2)}`;
+      document.getElementById('summaryDeliveryFee').textContent = deliveryNote;
+      document.getElementById('summaryGrandTotal').textContent = `RM ${totalAmount.toFixed(2)}`;
+
+      // 更新手機懸浮列
+      const floatingBar = document.getElementById('mobileFloatingBar');
+      const isOrderTabVisible = !document.getElementById('viewOrder').classList.contains('hidden');
+      if (totalQty > 0 && isOrderTabVisible) {
+        document.getElementById('floatQty').textContent = totalQty;
+        document.getElementById('floatTotal').textContent = `RM ${totalAmount.toFixed(2)}`;
+        floatingBar.classList.remove('translate-y-full');
+      } else {
+        floatingBar.classList.add('translate-y-full');
+      }
+    }
+
+    function scrollToCheckout() {
+      document.getElementById('orderForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ==================== 6. 送出訂單 (產生 JELISZ27-XXXX 編號並對接 GAS POST) ====================
+    async function submitOrder(event) {
+      event.preventDefault();
+
+      const totals = calculateCartTotals();
+      if (totals.totalQty === 0) {
+        showToast('請至少選擇 1 罐年餅再送出訂單！', 'error');
+        document.getElementById('productGrid').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const note = document.getElementById('custNote').value.trim();
+      const batchRaw = document.getElementById('orderBatch').value;
+
+      // 產生 JELISZ27-XXXX 專屬訂單編號
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      const orderId = `JELISZ27-${randomNum}`;
+
+      const nowStr = new Date().toLocaleString('zh-TW', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+
+      const orderPayload = {
+        action: 'createOrder',
+        orderId,
+        timestamp: nowStr,
+        name,
+        phone,
+        method: totals.method === 'pickup' ? '自取 Self-Pickup' : '外送 Local Delivery',
+        batch: batchRaw,
+        address: totals.method === 'delivery' ? address : '-',
+        items: totals.items.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price })),
+        itemsSummary: totals.items.map(i => `${i.name} x${i.qty}`).join(', '),
+        totalQty: totals.totalQty,
+        subtotal: totals.subtotal,
+        deliveryFee: totals.deliveryFee,
+        totalAmount: totals.totalAmount,
+        note,
+        status: 'Pending'
+      };
+
+      const submitBtn = document.getElementById('submitOrderBtn');
+      const originalBtnHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>正在寫入訂單資料...</span>`;
+
+      const gasUrl = getGasUrl();
+      let syncModeText = '✓ 本地演示模式 (已儲存於瀏覽器)';
+
+      try {
+        if (gasUrl) {
+          const response = await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(orderPayload)
+          });
+          const result = await response.json();
+          if (!result.success) {
+            throw new Error(result.error || 'GAS 回傳寫入失敗');
+          }
+          syncModeText = '✓ 已成功寫入 Google Sheets 雲端試算表';
+        } else {
+          await new Promise(r => setTimeout(r, 400));
+          const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_DEMO_ORDERS) || '[]');
+          existing.unshift(orderPayload);
+          localStorage.setItem(STORAGE_KEY_DEMO_ORDERS, JSON.stringify(existing));
+        }
+
+        lastSubmittedOrder = orderPayload;
+        showReceiptModal(orderPayload, syncModeText);
+
+        cart = {};
+        document.getElementById('orderForm').reset();
+        handleDeliveryChange();
+        renderProductGrid();
+        updateCartSummary();
+      } catch (err) {
+        console.error(err);
+        showToast('雲端寫入發生錯誤，請檢查 GAS 網址與權限設定：' + err.message, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+      }
+    }
+
+    // ==================== 7. 收據 Modal 與 WhatsApp 複製 ====================
+    function showReceiptModal(order, syncModeText) {
+      document.getElementById('receiptOrderId').textContent = order.orderId;
+      document.getElementById('receiptSyncMode').textContent = syncModeText;
+
+      const batchDisplay = order.batch.includes('|') ? order.batch.split('|')[1] : order.batch;
+      const itemsHtml = order.items.map(i =>
+        `<div class="flex justify-between text-xs py-1 border-b border-stone-100">
+          <span>${escapeHtml(i.name)} × ${i.qty}</span>
+          <span class="font-semibold">RM ${(i.price * i.qty).toFixed(2)}</span>
+        </div>`
+      ).join('');
+
+      document.getElementById('receiptDetails').innerHTML = `
+        <div class="grid grid-cols-2 gap-2 text-xs bg-stone-50 p-3 rounded-xl">
+          <div><span class="text-stone-400 block">訂購人</span><strong>${escapeHtml(order.name)}</strong></div>
+          <div><span class="text-stone-400 block">聯絡電話</span><strong>${escapeHtml(order.phone)}</strong></div>
+          <div><span class="text-stone-400 block">取貨方式</span><strong>${escapeHtml(order.method)}</strong></div>
+          <div><span class="text-stone-400 block">預計批次</span><strong>${escapeHtml(batchDisplay)}</strong></div>
+          ${order.address !== '-' ? `<div class="col-span-2"><span class="text-stone-400 block">外送地址</span><strong>${escapeHtml(order.address)}</strong></div>` : ''}
+        </div>
+        <div class="pt-1">
+          <div class="text-xs font-bold text-stone-500 mb-1">訂購明細：</div>
+          ${itemsHtml}
+        </div>
+        <div class="flex justify-between items-center pt-2 font-bold text-base text-cny-red">
+          <span>總計金額 (Total)</span>
+          <span>RM ${Number(order.totalAmount).toFixed(2)}</span>
+        </div>
+      `;
+
+      const modal = document.getElementById('receiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptAndGoToList() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      switchTab('list');
+      if (lastSubmittedOrder) {
+        document.getElementById('searchQueryInput').value = lastSubmittedOrder.orderId;
+        renderOrders();
+      }
+    }
+
+    function copyReceiptForWhatsApp() {
+      if (!lastSubmittedOrder) return;
+      const o = lastSubmittedOrder;
+      const batchDisplay = o.batch.includes('|') ? o.batch.split('|')[1] : o.batch;
+      const itemLines = o.items.map(i => `• ${i.name} x${i.qty} (RM ${(i.price * i.qty).toFixed(2)})`).join('\n');
+
+      const text = `🏮【𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 新年年餅訂單】🏮
+訂單編號：${o.orderId}
+訂購人：${o.name} (${o.phone})
+取貨方式：${o.method}
+預計批次：${batchDisplay}
+${o.address !== '-' ? `外送地址：${o.address}\n` : ''}--------------------------
+${itemLines}
+--------------------------
+運費：RM ${Number(o.deliveryFee).toFixed(2)}
+總計金額：RM ${Number(o.totalAmount).toFixed(2)}
+${o.note ? `備註：${o.note}\n` : ''}請問匯款帳號是多少呢？謝謝！`;
+
+      copyTextToClipboard(text, '已複製訂單明細！可直接貼上 WhatsApp 傳給店主確認');
+    }
+
+    // ==================== 8. 分頁二：讀取訂單列表 (GET)、狀態更新與備貨總表 ====================
+    async function fetchOrderList(manualRefresh = false) {
+      const loadingEl = document.getElementById('ordersLoadingState');
+      const listContainer = document.getElementById('ordersListContainer');
+      const refreshIcon = document.getElementById('refreshIcon');
+
+      loadingEl.classList.remove('hidden');
+      listContainer.innerHTML = '';
+      if (manualRefresh) refreshIcon.classList.add('fa-spin');
+
+      const gasUrl = getGasUrl();
+      const query = (document.getElementById('searchQueryInput')?.value || '').trim();
+
+      try {
+        if (gasUrl) {
+          const separator = gasUrl.includes('?') ? '&' : '?';
+          const params = new URLSearchParams({ action: 'getOrders' });
+          if (isAdminUnlocked) {
+            params.set('adminKey', getAdminPin());
+          } else if (query) {
+            params.set('phone', query);
+            params.set('orderId', query);
+          }
+
+          const res = await fetch(`${gasUrl}${separator}${params.toString()}`);
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error || '無法取得訂單列表');
+          allOrders = data.orders || [];
+
+          if (Array.isArray(data.menu) && data.menu.length > 0) {
+            productsList = data.menu;
+            saveProductsToStorage();
+            renderCategoryPills();
+            renderProductGrid();
+          }
+          if (manualRefresh) showToast(`已從雲端同步最新訂單資料`, 'success');
+        } else {
+          await new Promise(r => setTimeout(r, 250));
+          allOrders = JSON.parse(localStorage.getItem(STORAGE_KEY_DEMO_ORDERS) || '[]');
+          if (manualRefresh) showToast(`已重新整理訂單資料`, 'info');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('讀取雲端訂單失敗，暫時顯示本地資料：' + err.message, 'error');
+        allOrders = JSON.parse(localStorage.getItem(STORAGE_KEY_DEMO_ORDERS) || '[]');
+      } finally {
+        loadingEl.classList.add('hidden');
+        if (manualRefresh) refreshIcon.classList.remove('fa-spin');
+        renderOrders();
+      }
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      if (!isAdminUnlocked) return;
+      const target = allOrders.find(o => o.orderId === orderId);
+      if (!target) return;
+      target.status = newStatus;
+      renderOrders();
+
+      const gasUrl = getGasUrl();
+      if (gasUrl) {
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'updateStatus', orderId, status: newStatus })
+          });
+          showToast(`訂單 ${orderId} 狀態已更新為 ${newStatus}`, 'success');
+        } catch (e) {
+          showToast('雲端狀態更新失敗：' + e.message, 'error');
+        }
+      } else {
+        localStorage.setItem(STORAGE_KEY_DEMO_ORDERS, JSON.stringify(allOrders));
+        showToast(`訂單 ${orderId} 狀態已更新為 ${newStatus}`, 'success');
+      }
+    }
+
+    function renderOrders() {
+      const query = document.getElementById('searchQueryInput').value.trim().toLowerCase();
+      const batchFilter = document.getElementById('filterBatchSelect').value;
+      const statusFilter = document.getElementById('filterStatusSelect').value;
+      const container = document.getElementById('ordersListContainer');
+
+      // 顧客隱私保護：一般顧客未輸入電話或訂單編號前，不直接暴露全部顧客個資
+      if (!isAdminUnlocked && !query) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-cny-cream/80 rounded-2xl border border-cny-gold/40 px-4">
+            <div class="w-12 h-12 rounded-2xl bg-cny-redLight text-cny-red flex items-center justify-center text-xl mx-auto mb-3">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <p class="font-serif font-bold text-cny-ink text-base">查詢您的新年餅訂單進度</p>
+            <p class="text-xs text-stone-500 mt-1 max-w-md mx-auto">為保護顧客隱私，請在上方搜尋欄輸入您的 <strong>手機號碼</strong> 或 <strong>訂單編號</strong>（例如 <code class="text-cny-red font-mono">JELISZ27-1024</code>）即可檢視明細。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = allOrders.filter(order => {
+        const matchQuery = !query ||
+          (order.phone && order.phone.toLowerCase().includes(query)) ||
+          (order.orderId && order.orderId.toLowerCase().includes(query)) ||
+          (isAdminUnlocked && order.name && order.name.toLowerCase().includes(query));
+
+        const matchBatch = batchFilter === 'all' || (order.batch && order.batch.startsWith(batchFilter));
+        const matchStatus = statusFilter === 'all' || (order.status === statusFilter);
+
+        return matchQuery && matchBatch && matchStatus;
+      });
+
+      // 僅在管理員模式更新「總備貨需求統計表」
+      if (isAdminUnlocked) {
+        updateProductionSummary(filtered);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 bg-stone-50 rounded-2xl border border-dashed border-stone-300">
+            <div class="text-3xl mb-2">🔍</div>
+            <p class="font-bold text-stone-700 text-sm">找不到符合「${escapeHtml(query)}」的訂單</p>
+            <p class="text-xs text-stone-400 mt-1">請確認輸入的手機號碼或訂單編號是否正確；若剛在雲端下單，請點擊右上角「重新整理 Sync」</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(order => {
+        const statusInfo = getStatusBadge(order.status);
+        const batchLabel = order.batch && order.batch.includes('|') ? order.batch.split('|')[1] : order.batch;
+
+        const itemsListHtml = (order.items && order.items.length > 0)
+          ? order.items.map(i => `
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/80 text-xs font-medium text-cny-ink">
+                <span>${escapeHtml(i.name)}</span>
+                <strong class="text-cny-red">×${i.qty}</strong>
+              </span>
+            `).join('')
+          : `<span class="text-xs text-stone-600">${escapeHtml(order.itemsSummary || '')}</span>`;
+
+        const adminStatusSelect = isAdminUnlocked ? `
+          <select onchange="updateOrderStatus('${escapeHtml(order.orderId)}', this.value)" class="text-xs px-2.5 py-1 rounded-lg border border-stone-300 bg-white font-bold text-stone-700 cursor-pointer">
+            <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>待確認 Pending</option>
+            <option value="Baking" ${order.status === 'Baking' ? 'selected' : ''}>製作中 Baking</option>
+            <option value="Ready" ${order.status === 'Ready' ? 'selected' : ''}>可取貨 Ready</option>
+            <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>已完成 Completed</option>
+          </select>
+        ` : '';
+
+        return `
+          <div class="rounded-2xl border border-stone-200 bg-white p-4 sm:p-5 hover:border-cny-gold transition shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm text-cny-red bg-cny-redLight px-2.5 py-1 rounded-lg">${escapeHtml(order.orderId)}</span>
+                <span class="text-xs text-stone-400">${escapeHtml(order.timestamp || '')}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                ${adminStatusSelect}
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${statusInfo.classes}">
+                  <span class="w-1.5 h-1.5 rounded-full ${statusInfo.dot}"></span>
+                  <span>${statusInfo.label}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 text-xs">
+              <div>
+                <span class="text-stone-400 block">訂購人 Customer</span>
+                <strong class="text-sm text-cny-ink">${escapeHtml(order.name)}</strong>
+                <span class="text-stone-500 block mt-0.5"><i class="fa-solid fa-phone text-[10px] mr-1"></i>${escapeHtml(order.phone)}</span>
+              </div>
+              <div>
+                <span class="text-stone-400 block">取貨與批次 Batch</span>
+                <strong class="text-stone-700">${escapeHtml(order.method)}</strong>
+                <span class="text-stone-500 block mt-0.5">${escapeHtml(batchLabel || '')}</span>
+              </div>
+              <div class="sm:text-right">
+                <span class="text-stone-400 block">總金額 Total (${order.totalQty || 0} 罐)</span>
+                <strong class="font-serif text-lg text-cny-red">RM ${Number(order.totalAmount || 0).toFixed(2)}</strong>
+              </div>
+            </div>
+
+            <!-- 購買年餅明細膠囊 -->
+            <div class="bg-stone-50/80 rounded-xl p-3 flex flex-wrap gap-1.5 items-center">
+              <span class="text-xs font-bold text-stone-500 mr-1">訂購年餅：</span>
+              ${itemsListHtml}
+            </div>
+
+            ${order.address && order.address !== '-' ? `<p class="text-xs text-stone-500 mt-2"><i class="fa-solid fa-location-dot text-cny-red mr-1"></i>配送地址：${escapeHtml(order.address)}</p>` : ''}
+            ${order.note ? `<p class="text-xs text-amber-800 bg-amber-50/70 px-2.5 py-1.5 rounded-lg mt-2"><i class="fa-regular fa-comment-dots mr-1"></i>備註：${escapeHtml(order.note)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadge(status) {
+      const s = (status || 'Pending').toLowerCase();
+      if (s === 'baking') {
+        return {
+          label: '烘培中 Baking',
+          classes: 'bg-amber-100 text-amber-800 border border-amber-200',
+          dot: 'bg-amber-500 animate-pulse'
+        };
+      }
+      if (s === 'ready') {
+        return {
+          label: '可取貨 Ready',
+          classes: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+          dot: 'bg-emerald-500'
+        };
+      }
+      if (s === 'completed') {
+        return {
+          label: '已完成 Completed',
+          classes: 'bg-blue-100 text-blue-800 border border-blue-200',
+          dot: 'bg-blue-500'
+        };
+      }
+      return {
+        label: '待確認 Pending',
+        classes: 'bg-stone-100 text-stone-700 border border-stone-200',
+        dot: 'bg-stone-400'
+      };
+    }
+
+    // ==================== 9. 總數量統計面板 (Production Summary) ====================
+    function toggleProductionSummary() {
+      const body = document.getElementById('productionSummaryBody');
+      const chevron = document.getElementById('prodChevron');
+      body.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    function updateProductionSummary(ordersList) {
+      const counts = {};
+      productsList.forEach(p => { counts[p.nameZh] = 0; });
+
+      let grandJars = 0;
+
+      ordersList.forEach(order => {
+        if (Array.isArray(order.items) && order.items.length > 0) {
+          order.items.forEach(item => {
+            const key = item.name;
+            const qty = Number(item.qty) || 0;
+            counts[key] = (counts[key] || 0) + qty;
+            grandJars += qty;
+          });
+        }
+      });
+
+      document.getElementById('prodTotalJarsBadge').textContent = `總計 ${grandJars} 罐`;
+
+      const grid = document.getElementById('productionGrid');
+      grid.innerHTML = Object.entries(counts).map(([name, qty]) => `
+        <div class="p-3 rounded-xl border ${qty > 0 ? 'border-cny-gold/60 bg-amber-50/40' : 'border-stone-100 bg-stone-50/50'} flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-stone-700 truncate" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+          <span class="font-serif font-bold text-sm ${qty > 0 ? 'text-cny-red' : 'text-stone-400'} shrink-0">${qty} 罐</span>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 10. 店家後台：品項與實拍圖片管理 (Menu & Photo Manager) ====================
+    function openSettingsModal() {
+      if (!isAdminUnlocked) {
+        openPinModal();
+        return;
+      }
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('gasUrlInput').value = getGasUrl();
+      document.getElementById('customAdminPinInput').value = getAdminPin();
+      switchAdminTab('menu');
+      renderAdminProductList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function saveCustomAdminPin() {
+      const newPin = document.getElementById('customAdminPinInput').value.trim();
+      if (!newPin || newPin.length < 4) {
+        showToast('管理員密碼至少需要 4 個字元', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_ADMIN_PIN, newPin);
+      showToast('管理員 PIN 碼已更新！請記得同步修改 Code.gs 中的 ADMIN_SECRET_KEY', 'success');
+    }
+
+    function copyAdminShareLink() {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const adminLink = `${baseUrl}?admin=${encodeURIComponent(getAdminPin())}`;
+      copyTextToClipboard(adminLink, '已複製店主專屬管理網址！收藏此連結即可免輸入密碼直接進入後台');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAdminTab(tab) {
+      const viewMenu = document.getElementById('adminViewMenu');
+      const viewGas = document.getElementById('adminViewGas');
+      const btnMenu = document.getElementById('adminTabMenuBtn');
+      const btnGas = document.getElementById('adminTabGasBtn');
+
+      const activeCls = 'px-4 py-2 rounded-t-xl text-xs font-bold bg-white text-cny-red border-t border-x border-stone-200 -mb-px cursor-pointer';
+      const inactiveCls = 'px-4 py-2 rounded-t-xl text-xs font-bold text-stone-600 hover:text-cny-ink cursor-pointer';
+
+      if (tab === 'menu') {
+        viewMenu.classList.remove('hidden');
+        viewGas.classList.add('hidden');
+        btnMenu.className = activeCls;
+        btnGas.className = inactiveCls;
+      } else {
+        viewMenu.classList.add('hidden');
+        viewGas.classList.remove('hidden');
+        btnGas.className = activeCls;
+        btnMenu.className = inactiveCls;
+      }
+    }
+
+    function renderAdminProductList() {
+      const container = document.getElementById('adminProductList');
+      container.innerHTML = productsList.map((p, idx) => `
+        <div class="p-3 rounded-2xl border border-stone-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- 圖片縮圖與上傳按鈕 -->
+            <label class="relative w-14 h-14 rounded-xl bg-amber-50 border border-stone-200 overflow-hidden shrink-0 flex items-center justify-center cursor-pointer group" title="點擊替換實拍圖片">
+              ${p.imageUrl
+                ? `<img src="${escapeHtml(p.imageUrl)}" class="w-full h-full object-cover" />`
+                : `<span class="text-2xl">${p.emoji || '🍪'}</span>`
+              }
+              <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white text-[10px] font-bold">
+                <i class="fa-solid fa-camera"></i>
+                <span>換圖</span>
+              </div>
+              <input type="file" accept="image/*" onchange="handleExistingProductImageUpload(event, ${idx})" class="hidden" />
+            </label>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-sm text-cny-ink truncate">${escapeHtml(p.nameZh)}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600 shrink-0">${escapeHtml(p.category)}</span>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                <input type="text" value="${escapeHtml(p.imageUrl || '')}" onchange="updateProductField(${idx}, 'imageUrl', this.value)"
+                  placeholder="貼上圖片網址或點擊左側縮圖上傳照片..."
+                  class="text-[11px] px-2 py-1 rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none w-full sm:w-56 font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 shrink-0">
+            <div class="flex items-center gap-1 text-xs">
+              <span class="text-stone-400">RM</span>
+              <input type="number" step="0.5" value="${p.price}" onchange="updateProductField(${idx}, 'price', Number(this.value))"
+                class="w-16 px-2 py-1 rounded-lg border border-stone-300 font-bold text-cny-red text-right" />
+            </div>
+
+            <button type="button" onclick="toggleProductActive(${idx})"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-500'}">
+              ${p.active !== false ? '上架中' : '已下架'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateProductField(index, field, value) {
+      if (!productsList[index]) return;
+      productsList[index][field] = value;
+      saveProductsToStorage();
+      renderCategoryPills();
+      renderProductGrid();
+      updateCartSummary();
+      showToast(`已更新「${productsList[index].nameZh}」設定`, 'success');
+    }
+
+    function toggleProductActive(index) {
+      if (!productsList[index]) return;
+      productsList[index].active = productsList[index].active === false ? true : false;
+      saveProductsToStorage();
+      renderAdminProductList();
+      renderCategoryPills();
+      renderProductGrid();
+    }
+
+    // 圖片自動壓縮為高畫質 JPEG Base64（方便直接預覽或儲存）
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 640;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleExistingProductImageUpload(event, index) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        productsList[index].imageUrl = dataUrl;
+        saveProductsToStorage();
+        renderAdminProductList();
+        renderProductGrid();
+        showToast(`已成功為「${productsList[index].nameZh}」附加實拍圖片！`, 'success');
+      });
+    }
+
+    function openAddProductForm() {
+      tempNewProdImage = '';
+      document.getElementById('newProdNameZh').value = '';
+      document.getElementById('newProdNameEn').value = '';
+      document.getElementById('newProdDesc').value = '';
+      document.getElementById('newProdImageUrl').value = '';
+      document.getElementById('newProdImagePreview').classList.add('hidden');
+      document.getElementById('addProductFormBox').classList.remove('hidden');
+    }
+
+    function closeAddProductForm() {
+      document.getElementById('addProductFormBox').classList.add('hidden');
+    }
+
+    function handleNewProductImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, (dataUrl) => {
+        tempNewProdImage = dataUrl;
+        document.getElementById('newProdImageUrl').value = dataUrl;
+        const preview = document.getElementById('newProdImagePreview');
+        preview.querySelector('img').src = dataUrl;
+        preview.classList.remove('hidden');
+        showToast('圖片已壓縮載入預覽', 'info');
+      });
+    }
+
+    function confirmAddProduct() {
+      const nameZh = document.getElementById('newProdNameZh').value.trim();
+      const nameEn = document.getElementById('newProdNameEn').value.trim();
+      const category = document.getElementById('newProdCategory').value;
+      const price = Number(document.getElementById('newProdPrice').value) || 25;
+      const spec = document.getElementById('newProdSpec').value.trim() || '1罐 / 盒';
+      const desc = document.getElementById('newProdDesc').value.trim();
+      const imageUrl = document.getElementById('newProdImageUrl').value.trim() || tempNewProdImage;
+
+      if (!nameZh) {
+        showToast('請輸入新年餅的中文品名！', 'error');
+        return;
+      }
+
+      const newProduct = {
+        id: 'custom-' + Date.now(),
+        nameZh,
+        nameEn,
+        category,
+        spec,
+        price,
+        badge: '新品上架',
+        emoji: '🍪',
+        imageUrl,
+        active: true,
+        desc: desc || '𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 新春手工現烤限定。'
+      };
+
+      productsList.push(newProduct);
+      saveProductsToStorage();
+      closeAddProductForm();
+      renderAdminProductList();
+      renderCategoryPills();
+      renderProductGrid();
+      showToast(`已成功新增「${nameZh}」至菜單！`, 'success');
+    }
+
+    function resetProductsToDefault() {
+      productsList = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      saveProductsToStorage();
+      renderAdminProductList();
+      renderCategoryPills();
+      renderProductGrid();
+      showToast('已恢復為 𝗝𝗲𝗹𝗶𝘀𝘇 𝗖𝗼𝗼𝗸𝗶𝗲𝘀 2027 預設 15 款菜單', 'info');
+    }
+
+    async function syncMenuToGas() {
+      const gasUrl = getGasUrl();
+      if (!gasUrl) {
+        showToast('請先在「Google Apps Script 雲端串接」分頁設定 Web App URL！', 'error');
+        switchAdminTab('gas');
+        return;
+      }
+
+      // 過濾過長的 Base64 字串避免超過 Google Sheets 單一儲存格 50,000 字元限制
+      const sanitizedProducts = productsList.map(p => ({
+        ...p,
+        imageUrl: (p.imageUrl && p.imageUrl.length > 45000) ? '' : (p.imageUrl || '')
+      }));
+
+      try {
+        showToast('正在同步菜單至 Google Sheets...', 'info');
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveMenu', products: sanitizedProducts })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || '同步失敗');
+        showToast('菜單已成功同步儲存至 Google Sheets「Menu」工作表！', 'success');
+      } catch (err) {
+        showToast('同步菜單失敗：' + err.message, 'error');
+      }
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gasUrlInput').value.trim();
+      if (val && !val.startsWith('https://script.google.com/')) {
+        showToast('請輸入有效的 Google Apps Script 網址 (以 https://script.google.com/ 開頭)', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+      initConnectionBadge();
+      closeSettingsModal();
+      showToast(val ? '已儲存並切換至 Google Sheets 雲端連線！' : '已切換回本地演示模式 (Demo Mode)', 'success');
+
+      if (!document.getElementById('viewList').classList.contains('hidden')) {
+        fetchOrderList(true);
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.setItem(STORAGE_KEY_DEMO_ORDERS, JSON.stringify(DEFAULT_DEMO_ORDERS));
+      showToast('已重置預設範例訂單資料', 'info');
+      if (!document.getElementById('viewList').classList.contains('hidden')) {
+        fetchOrderList(false);
+      }
+    }
+
+    function copyGasCode() {
+      const code = document.getElementById('gasCodeBlock').textContent;
+      copyTextToClipboard(code, '已複製 Code.gs 程式碼！請貼入 Google Apps Script 編輯器');
+    }
+
+    // ==================== 11. 通用工具函式 (Clipboard & Toast) ====================
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-800 text-white border-emerald-500',
+        error: 'bg-red-800 text-white border-red-400',
+        info: 'bg-cny-ink text-white border-cny-gold'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-300',
+        error: 'fa-circle-exclamation text-red-300',
+        info: 'fa-bell text-cny-gold'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium animate-fade-in max-w-xs sm:max-w-sm ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
