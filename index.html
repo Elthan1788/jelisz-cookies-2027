@@ -527,13 +527,9 @@
               <input type="text" id="newProdNameEn" placeholder="例如：Almond Tuiles" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
             </div>
             <div>
-              <label class="block font-bold text-stone-700 mb-1">分類 Category</label>
-              <select id="newProdCategory" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white">
-                <option value="招牌酥饼">招牌酥饼</option>
-                <option value="咸香脆口">咸香脆口</option>
-                <option value="传统古早">传统古早</option>
-                <option value="坚果脆片">坚果脆片</option>
-              </select>
+              <label class="block font-bold text-stone-700 mb-1">分類 Category (可選現有或直接輸入新分類)</label>
+              <input type="text" id="newProdCategory" list="categorySuggestionsList" placeholder="選擇或輸入新分類（如：禮盒套裝）" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white" />
+              <datalist id="categorySuggestionsList"></datalist>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -1414,15 +1410,31 @@ function doGet(e) {
       `;
     }
 
+    function getAllCategories() {
+      const baseCats = ['招牌酥饼', '咸香脆口', '传统古早', '坚果脆片'];
+      const dynamicCats = productsList
+        .filter(p => p.active !== false && p.category && p.category.trim() !== '')
+        .map(p => p.category.trim());
+      return Array.from(new Set([...baseCats, ...dynamicCats]));
+    }
+
+    function refreshCategoryDatalist() {
+      const dl = document.getElementById('categorySuggestionsList');
+      if (!dl) return;
+      dl.innerHTML = getAllCategories().map(cat => `<option value="${escapeHtml(cat)}"></option>`).join('');
+    }
+
     function renderCategoryPills() {
       const container = document.getElementById('categoryFilter');
       const activeProducts = productsList.filter(p => p.active !== false);
-      const categories = ['all', '招牌酥饼', '咸香脆口', '传统古早', '坚果脆片'];
+      const categories = ['all', ...getAllCategories()];
+      refreshCategoryDatalist();
 
       container.innerHTML = categories.map(cat => {
         const count = cat === 'all'
           ? activeProducts.length
           : activeProducts.filter(p => p.category === cat).length;
+        if (cat !== 'all' && count === 0) return '';
         const label = cat === 'all' ? `全部 (${count})` : `${cat} (${count})`;
         const isActive = currentCategory === cat;
 
@@ -2091,50 +2103,86 @@ ${o.note ? `備註：${o.note}\n` : ''}請問匯款帳號是多少呢？謝謝�
     }
 
     function renderAdminProductList() {
+      refreshCategoryDatalist();
       const container = document.getElementById('adminProductList');
       container.innerHTML = productsList.map((p, idx) => `
-        <div class="p-3 rounded-2xl border border-stone-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
+        <div class="p-3.5 rounded-2xl border border-stone-200 bg-white flex flex-col gap-2.5 shadow-2xs">
+          <div class="flex items-start gap-3 min-w-0">
             <!-- 圖片縮圖與上傳按鈕 -->
-            <label class="relative w-14 h-14 rounded-xl bg-amber-50 border border-stone-200 overflow-hidden shrink-0 flex items-center justify-center cursor-pointer group" title="點擊替換實拍圖片">
+            <label class="relative w-16 h-16 rounded-xl bg-amber-50 border border-stone-200 overflow-hidden shrink-0 flex items-center justify-center cursor-pointer group" title="點擊替換實拍圖片">
               ${p.imageUrl
                 ? `<img src="${escapeHtml(p.imageUrl)}" class="w-full h-full object-cover" />`
                 : `<span class="text-2xl">${p.emoji || '🍪'}</span>`
               }
-              <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white text-[10px] font-bold">
+              <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-white text-[10px] font-bold">
                 <i class="fa-solid fa-camera"></i>
                 <span>換圖</span>
               </div>
               <input type="file" accept="image/*" onchange="handleExistingProductImageUpload(event, ${idx})" class="hidden" />
             </label>
 
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-sm text-cny-ink truncate">${escapeHtml(p.nameZh)}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-stone-100 text-stone-600 shrink-0">${escapeHtml(p.category)}</span>
+            <!-- 可編輯的中文名、英文名與分類 -->
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5">
+                <input type="text" value="${escapeHtml(p.nameZh)}" onchange="updateProductField(${idx}, 'nameZh', this.value)"
+                  placeholder="中文品名" title="點擊修改中文品名"
+                  class="sm:col-span-5 text-xs font-bold text-cny-ink px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none" />
+                <input type="text" value="${escapeHtml(p.nameEn || '')}" onchange="updateProductField(${idx}, 'nameEn', this.value)"
+                  placeholder="英文品名 (選填)" title="點擊修改英文品名"
+                  class="sm:col-span-4 text-xs text-stone-600 px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none" />
+                <input type="text" list="categorySuggestionsList" value="${escapeHtml(p.category || '')}" onchange="updateProductField(${idx}, 'category', this.value)"
+                  placeholder="分類" title="選擇或輸入新分類"
+                  class="sm:col-span-3 text-xs font-medium text-cny-red px-2.5 py-1.5 rounded-lg border border-stone-200 bg-amber-50/40 focus:bg-white focus:border-cny-red focus:outline-none" />
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1.5">
+
+              <!-- 圖片網址與清除圖片 -->
+              <div class="flex items-center gap-1.5">
                 <input type="text" value="${escapeHtml(p.imageUrl || '')}" onchange="updateProductField(${idx}, 'imageUrl', this.value)"
                   placeholder="貼上圖片網址或點擊左側縮圖上傳照片..."
-                  class="text-[11px] px-2 py-1 rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none w-full sm:w-56 font-mono" />
+                  class="text-[11px] px-2.5 py-1 rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none flex-1 font-mono" />
+                ${p.imageUrl ? `<button type="button" onclick="updateProductField(${idx}, 'imageUrl', ''); renderAdminProductList();" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-red-100 text-stone-500 hover:text-red-700 text-[10px] font-bold shrink-0 cursor-pointer" title="移除圖片">清圖</button>` : ''}
               </div>
             </div>
           </div>
 
-          <div class="flex items-center justify-end gap-2 shrink-0">
-            <div class="flex items-center gap-1 text-xs">
-              <span class="text-stone-400">RM</span>
-              <input type="number" step="0.5" value="${p.price}" onchange="updateProductField(${idx}, 'price', Number(this.value))"
-                class="w-16 px-2 py-1 rounded-lg border border-stone-300 font-bold text-cny-red text-right" />
-            </div>
+          <!-- 底部操作列：簡介、價格、上下架、刪除 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+            <input type="text" value="${escapeHtml(p.desc || '')}" onchange="updateProductField(${idx}, 'desc', this.value)"
+              placeholder="輸入口感或特色簡介..."
+              class="text-[11px] text-stone-600 px-2.5 py-1 rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-cny-red focus:outline-none flex-1 min-w-[180px]" />
 
-            <button type="button" onclick="toggleProductActive(${idx})"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-500'}">
-              ${p.active !== false ? '上架中' : '已下架'}
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1 text-xs">
+                <span class="text-stone-400">RM</span>
+                <input type="number" step="0.5" value="${p.price}" onchange="updateProductField(${idx}, 'price', Number(this.value))"
+                  class="w-16 px-2 py-1 rounded-lg border border-stone-300 font-bold text-cny-red text-right" />
+              </div>
+
+              <button type="button" onclick="toggleProductActive(${idx})"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-500'}">
+                ${p.active !== false ? '上架中' : '已下架'}
+              </button>
+
+              <button type="button" onclick="deleteProductItem(${idx})"
+                class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white flex items-center justify-center text-xs transition cursor-pointer" title="刪除此品項">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
           </div>
         </div>
       `).join('');
+    }
+
+    function deleteProductItem(index) {
+      const target = productsList[index];
+      if (!target) return;
+      productsList.splice(index, 1);
+      saveProductsToStorage();
+      renderAdminProductList();
+      renderCategoryPills();
+      renderProductGrid();
+      updateCartSummary();
+      showToast(`已刪除品項「${target.nameZh}」`, 'info');
     }
 
     function updateProductField(index, field, value) {
@@ -2229,7 +2277,7 @@ ${o.note ? `備註：${o.note}\n` : ''}請問匯款帳號是多少呢？謝謝�
     function confirmAddProduct() {
       const nameZh = document.getElementById('newProdNameZh').value.trim();
       const nameEn = document.getElementById('newProdNameEn').value.trim();
-      const category = document.getElementById('newProdCategory').value;
+      const category = document.getElementById('newProdCategory').value.trim() || '招牌酥饼';
       const price = Number(document.getElementById('newProdPrice').value) || 25;
       const spec = document.getElementById('newProdSpec').value.trim() || '1罐 / 盒';
       const desc = document.getElementById('newProdDesc').value.trim();
